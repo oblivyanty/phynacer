@@ -200,16 +200,27 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;background
 input,select{font-size:16px}
 .nv{margin-bottom:max(14px,env(safe-area-inset-bottom))}
 @media (max-width:700px){
- .hd{padding:10px 12px 0}
- main{padding:10px 10px 4px;gap:10px}
- .nv{width:calc(100% - 20px);margin:6px auto max(10px,env(safe-area-inset-bottom));padding:5px;gap:4px}
+ /* no celular a página inteira rola, em vez de prender a tabela numa caixa pequena */
+ html,body{height:auto;min-height:100%}
+ body{display:block;overflow-x:hidden;overflow-y:visible}
+ main,main.sc{display:block;overflow:visible;padding:8px 10px calc(84px + env(safe-area-inset-bottom))}
+ main.sc>*:last-child{margin-bottom:10px}
+ .hd{padding:10px 12px 0;gap:10px}.pl{display:none}.pt{padding:8px 13px;font-size:14px}.gear{padding:9px 11px}
+ .nv{position:fixed;z-index:8;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;margin:0;padding:5px;gap:4px}
  .nv button{padding:11px 2px;font-size:13px}
- .top{padding:2px;gap:8px}
- .top .row{width:100%;gap:6px}.top .row button{padding:9px 12px;font-size:13.5px}.top .row .pri{margin-left:auto}
- .mc{flex:0 0 calc(100vw - 20px)}
- .mc th,.mc td{padding:9px 5px;font-size:12px}
- .tw th:first-child,.tw td:first-child{padding-left:12px}.tw th:last-child,.tw td:last-child{padding-right:12px}
- .mc tbody th small{display:block;margin:0}
+ .top{padding:2px;gap:8px;margin-bottom:10px}.top.s{margin-bottom:10px}
+ .mn h1{font-size:23px}.mn .pill{padding:8px 14px}
+ .top .row{width:100%;gap:6px;flex-wrap:nowrap}.top .row button{padding:9px 12px;font-size:14px;white-space:nowrap}.top .row .pri{margin-left:auto}
+ .hm{display:none}
+ .hint{padding:14px 16px;font-size:13.5px;margin-bottom:10px}
+ .strip{overflow-y:hidden;padding:0 0 6px;gap:10px}
+ .mc{flex:0 0 calc(100vw - 20px)}.mc h2{display:none}
+ .mc .tw{flex:none;overflow:visible}
+ .mc th,.mc td{padding:8px 4px;font-size:12px}
+ .mc thead th{font-size:11px}
+ .tw th:first-child,.tw td:first-child{padding-left:10px}.tw th:last-child,.tw td:last-child{padding-right:10px}
+ .mc tbody th small{margin-left:3px;font-size:11px}
+ .tw.hz{overflow-x:auto;overflow-y:hidden}
  .glass{border-radius:24px}.pad{padding:20px}.card{padding:20px}.pad2{padding:6px 18px}
  .ov{padding:10px;align-items:flex-end}.sh{padding:24px 18px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
  .seg span{padding:10px 3px;font-size:13px}
@@ -265,7 +276,7 @@ function tabela(){
  const ok=last>=S.ini.d;
  return `<div class="tw glass"><table><thead><tr><th>dia</th>${TIPOS.map(t=>`<th>${t[1]}</th>`).join('')}<th>saldo</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th>total</th>${tot.map(v=>`<td>${brl(v)}</td>`).join('')}<td class="${ok&&s<0?'neg':''}">${ok?brl(s):'–'}</td></tr></tfoot></table></div>`;
 }
-const vSaldos=()=>{const[y,m]=V.split('-').map(Number);return `<div class="top"><div class="mn"><button class="pill" data-a="mes" data-n="-1" aria-label="mês anterior">‹</button><h1>${MES[m-1]}/${y}</h1><button class="pill" data-a="mes" data-n="1" aria-label="próximo mês">›</button></div><div class="row"><button class="pill" data-a="hoje"><span class="cal">${+hoje().slice(8)}</span>ir para hoje</button><button class="pill" data-a="prox">próximos pagamentos</button><button class="pri" data-a="add">+ novo lançamento</button></div></div>${S.items.length?'':'<p class="hint glass pad">Comece pela engrenagem, no canto superior direito: defina o saldo inicial. Depois toque em “+ novo lançamento” para registrar o que entrou e o que saiu.</p>'}${strip()}`};
+const vSaldos=()=>{const[y,m]=V.split('-').map(Number);return `<div class="top"><div class="mn"><button class="pill" data-a="mes" data-n="-1" aria-label="mês anterior">‹</button><h1>${MES[m-1]}/${y}</h1><button class="pill" data-a="mes" data-n="1" aria-label="próximo mês">›</button></div><div class="row"><button class="pill" data-a="hoje" aria-label="ir para hoje"><span class="cal">${+hoje().slice(8)}</span><span class="hm">ir para </span>hoje</button><button class="pill" data-a="prox">próximos<span class="hm"> pagamentos</span></button><button class="pri" data-a="add">+ novo<span class="hm"> lançamento</span></button></div></div>${S.items.length?'':'<p class="hint glass pad">Comece pela engrenagem, no canto superior direito: defina o saldo inicial. Depois toque em “+ novo lançamento” para registrar o que entrou e o que saiu.</p>'}${strip()}`};
 const vTags=()=>`<div class="top s"><h1>tags</h1></div><div class="glass pad"><div class="row"><input id="nt" placeholder="nova tag" style="flex:1"><button class="pri" data-a="tag-add">criar tag</button></div>${S.tags.length?S.tags.map(t=>`<div class="it"><input class="tn" value="${esc(t.nome)}" data-id="${t.id}"><span class="mu">${(n=>n+(n===1?' lançamento':' lançamentos'))(S.items.filter(i=>i.tag===t.id).length)}</span><button class="pill neg" data-a="tag-del" data-id="${t.id}">excluir</button></div>`).join(''):'<p class="mu">Nenhuma tag ainda. Crie a primeira acima.</p>'}</div>`;
 const vMenu=()=>`<div class="top s"><h1>configurações</h1></div><div class="glass pad"><p class="lb" style="margin-top:0">perfis</p><p class="mu" style="margin:0 0 14px">Você está no perfil <b>${esc(perfil().nome)}</b>. Crie outros, como Empresa, para manter tudo separado.</p><div class="row"><button class="pill" data-a="perfis">gerenciar perfis</button></div>${appBox()}<p class="lb">aparência</p><div class="seg">${[['auto','automático'],['light','claro'],['dark','escuro']].map(([k,l])=>`<label><input type="radio" name="th" value="${k}" ${S.tema===k?'checked':''}><span>${l}</span></label>`).join('')}</div><p class="lb">cor de destaque</p><div class="seg">${[['marca','da marca (terracota)'],['win','do Windows']].map(([k,l])=>`<label><input type="radio" name="ac" value="${k}" ${(S.acc||'marca')===k?'checked':''}><span>${l}</span></label>`).join('')}</div><p class="lb">saldo inicial do perfil ${esc(perfil().nome)}</p><label class="f"><span>valor (R$)</span><input id="iv" class="val" inputmode="decimal" value="${String(S.ini.v).replace('.',',')}"></label><label class="f"><span>nesta data</span><input id="id" type="date" value="${S.ini.d}"></label><div class="row"><button class="pri" data-a="ini">salvar saldo inicial</button></div><p class="lb">senha</p><p class="mu" style="margin:0 0 14px">Seus dados ficam guardados criptografados neste aparelho e só abrem com a senha. O app se tranca sozinho depois de 1 minuto fora dele. Se esquecer a senha, não há como recuperar: guarde um backup.</p><div class="row"><button class="pill" data-a="lock">trancar agora</button><button class="pill" data-a="pw">trocar a senha</button></div><p class="lb">dados</p><p class="mu">Os dados ficam salvos neste aparelho. Se você remover o app da tela de início ou limpar os dados do navegador, eles somem; por isso, baixe um backup de vez em quando. O backup é um arquivo aberto, sem senha: guarde num lugar seu. O backup inclui todos os perfis. Importar um backup substitui o que está aqui.</p><p class="mu">${S.bk?'Último backup: '+br(S.bk):'Nenhum backup feito ainda.'}</p><div class="row"><button class="pri" data-a="bk">baixar backup</button><button class="pill" data-a="imp">importar backup</button><input id="fi" type="file" accept=".json,application/json" hidden></div><p id="bkm" class="mu"></p><div class="row"><button class="pill neg" data-a="reset">apagar os dados deste perfil</button></div></div>`;
 function render(){const a=$('#app');a.className=view==='saldos'||view==='horizonte'?'':'sc';a.innerHTML=({saldos:vSaldos,totais:vTotais,horizonte:vHoriz,tags:vTags,menu:vMenu}[view])();document.querySelectorAll('.nv button').forEach(b=>b.classList.toggle('on',b.dataset.t===view))}
